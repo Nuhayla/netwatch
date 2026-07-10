@@ -1,0 +1,45 @@
+version: "3.9"
+
+# Ce fichier est utilisé UNIQUEMENT sur le serveur EC2 en production.
+# Contrairement à docker-compose.yml (utilisé en développement local, qui
+# construit l'image depuis le Dockerfile), il télécharge l'image déjà
+# construite et publiée sur Docker Hub par le pipeline CI/CD.
+#
+# Usage sur l'EC2 :
+#   docker compose -f docker-compose.prod.yml pull
+#   docker compose -f docker-compose.prod.yml up -d
+
+services:
+  netwatch:
+    image: ${DOCKERHUB_USERNAME}/netwatch:latest
+    container_name: netwatch_app
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - netwatch_data:/data
+    networks:
+      - netwatch_net
+    expose:
+      - "5000"
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: netwatch_nginx
+    restart: unless-stopped
+    depends_on:
+      - netwatch
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - netwatch_net
+
+volumes:
+  netwatch_data:
+    driver: local
+
+networks:
+  netwatch_net:
+    driver: bridge

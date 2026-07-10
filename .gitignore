@@ -1,0 +1,23 @@
+# Environnement
+.env
+venv/
+__pycache__/
+*.pyc
+
+# Base de données locale
+*.db
+*.sqlite3
+data/
+
+# Éditeurs / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Tests / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Docker
+*.log

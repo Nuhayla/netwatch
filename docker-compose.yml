@@ -1,0 +1,38 @@
+version: "3.9"
+
+services:
+  netwatch:
+    build: .
+    # En production, l'image publiée par la CI est utilisée à la place du build local :
+    # image: ${DOCKERHUB_USERNAME:-yourdockerhubuser}/netwatch:latest
+    container_name: netwatch_app
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - netwatch_data:/data
+    networks:
+      - netwatch_net
+    expose:
+      - "5000"
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: netwatch_nginx
+    restart: unless-stopped
+    depends_on:
+      - netwatch
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - netwatch_net
+
+volumes:
+  netwatch_data:
+    driver: local
+
+networks:
+  netwatch_net:
+    driver: bridge

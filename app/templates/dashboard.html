@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}NetWatch — Dashboard{% endblock %}
+
+{% block content %}
+<section class="summary">
+    {% for host in hosts %}
+        {% set result = latest[host] %}
+        <div class="card {{ 'card-up' if result and result.status == 'up' else 'card-down' }}">
+            <h2>{{ host }}</h2>
+            {% if result %}
+                <p class="status">{{ "🟢 UP" if result.status == "up" else "🔴 DOWN" }}</p>
+                <p class="latency">
+                    {% if result.latency_ms %}{{ result.latency_ms }} ms{% else %}—{% endif %}
+                </p>
+                <p class="timestamp">Dernière vérification : {{ result.checked_at }}</p>
+            {% else %}
+                <p class="status">⏳ En attente de la première vérification…</p>
+            {% endif %}
+        </div>
+    {% endfor %}
+</section>
+
+<section class="charts">
+    <h2>Historique de latence</h2>
+    <canvas id="latencyChart" height="90"></canvas>
+</section>
+
+<p class="refresh-note">
+    Rafraîchissement automatique toutes les {{ interval }} secondes.
+    Données brutes disponibles sur <a href="/api/status">/api/status</a>.
+</p>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const historyData = {{ history|tojson }};
+    const colors = ["#2ecc71", "#3498db", "#e67e22", "#9b59b6", "#e74c3c", "#1abc9c"];
+
+    const datasets = Object.keys(historyData).map((host, i) => {
+        const points = historyData[host].map(entry => ({
+            x: entry.checked_at,
+            y: entry.latency_ms
+        }));
+        return {
+            label: host,
+            data: points,
+            borderColor: colors[i % colors.length],
+            backgroundColor: colors[i % colors.length],
+            tension: 0.3,
+            spanGaps: true,
+        };
+    });
+
+    new Chart(document.getElementById("latencyChart"), {
+        type: "line",
+        data: { datasets },
+        options: {
+            responsive: true,
+            scales: {
+                x: { ticks: { maxRotation: 45, minRotation: 45 } },
+                y: { title: { display: true, text: "Latence (ms)" }, beginAtZero: true }
+            }
+        }
+    });
+
+    // Rafraîchit la page automatiquement pour voir les nouvelles données
+    setTimeout(() => window.location.reload(), {{ interval }} * 1000);
+</script>
+{% endblock %}

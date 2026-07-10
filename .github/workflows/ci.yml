@@ -1,0 +1,40 @@
+name: CI - Lint & Tests
+
+# Déclenché à chaque push et pull request ciblant la branche main
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code source
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Installer les dépendances
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Analyse statique du code (flake8)
+        run: |
+          flake8 app tests \
+            --max-line-length=120 \
+            --extend-ignore=E203,W503 \
+            --statistics
+
+      - name: Exécuter les tests unitaires (pytest)
+        run: pytest -v --tb=short
+
+      - name: Vérifier que l'image Docker se construit correctement
+        run: docker build -t netwatch:ci-test .

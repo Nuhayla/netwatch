@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}NetWatch{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body>
+    <header class="topbar">
+        <h1>🛰️ NetWatch</h1>
+        <p>Dashboard de surveillance réseau en temps réel</p>
+    </header>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    <footer>
+        <p>NetWatch &copy; 2026 — Projet pédagogique Cloud &amp; DevOps</p>
+    </footer>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
