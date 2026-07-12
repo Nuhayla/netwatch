@@ -387,8 +387,6 @@ Ce projet est distribué sous licence [MIT](LICENSE).
 
 ## 👤 Auteur
 
-Projet réalisé par **[Votre Nom]**, étudiant(e) en Génie Réseaux et Télécommunications,
+Projet réalisé par **[Benbot Nouhaila]**, étudiant(e) en Génie Réseaux et Télécommunications,
 dans le cadre de la constitution d'un portfolio Cloud / DevOps.
 
-- LinkedIn : [votre profil]
-- GitHub : [votre profil]
